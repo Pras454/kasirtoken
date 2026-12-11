@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KasirToken — Rupiah cashier, paid in any Solana token</title>
+<meta name="description" content="Indonesian UMKM cashier: price in Rupiah, customer pays in any Solana token. CoinGecko IDR prices, Solana Pay QR, on-chain signature verification.">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand"><span class="logo">KT</span><div>
+    <h1>KasirToken</h1>
+    <p>Rupiah cashier for Indonesian UMKM — customer pays in any Solana token.</p>
+  </div></div>
+  <div class="top-meta">
+    <span id="sourceBadge" class="badge fallback">FALLBACK prices — not live</span>
+    <span class="badge soft">Data by CoinGecko API</span>
+    <span class="badge soft">No wallet connect · No signing</span>
+  </div>
+</header>
+
+<main>
+  <section class="card" aria-label="Cashier">
+    <h2>1 · Cashier <span class="sub">harga Rupiah</span></h2>
+    <div id="menu" class="menu"></div>
+    <div class="row2">
+      <label>Custom amount (Rp)<input id="customIdr" type="number" min="0" step="500" value="0"></label>
+      <label>Discount %<input id="discountPct" type="number" min="0" max="100" step="1" value="0"></label>
+    </div>
+    <dl class="totals">
+      <div><dt>Subtotal</dt><dd id="subtotal">Rp0</dd></div>
+      <div><dt>Discount</dt><dd id="discountAmt">−Rp0</dd></div>
+      <div class="grand"><dt>Total due</dt><dd id="totalIdr">Rp0</dd></div>
+    </dl>
+    <button id="clearCart" class="ghost" type="button">Clear cart</button>
+  </section>
+
+  <section class="card" aria-label="Token and price">
+    <h2>2 · Customer pays with</h2>
+    <div class="keyrow">
+      <label class="grow">CoinGecko API key <span class="hint">(runtime only, kept in this tab, never stored)</span>
+        <input id="apiKey" type="password" autocomplete="off" placeholder="Paste Demo/Pro key — optional, keyless works at low rate limit">
+      </label>
+      <button id="refreshPrices" type="button">↻ Refresh IDR prices</button>
+    </div>
+    <p id="priceStatus" class="status">Showing labelled FALLBACK snapshot (12 Dec 2026). Refresh for live CoinGecko IDR prices.</p>
+    <div id="tokens" class="tokens"></div>
+    <div class="quote" id="quoteBox"></div>
+  </section>
+
+  <section class="card" aria-label="Solana Pay QR">
+    <h2>3 · Solana Pay QR</h2>
+    <div class="row2">
+      <label>Shop name<input id="shopName" type="text" maxlength="24" value="Warung Kopi Senja"></label>
+      <label>Order ID<input id="orderId" type="text" maxlength="20" readonly></label>
+    </div>
+    <label>Merchant Solana wallet (recipient, base58)
+      <input id="recipient" type="text" spellcheck="false" placeholder="Paste merchant wallet address — never a seed phrase">
+    </label>
+    <p class="hint">Demo only: <button id="demoRecipient" class="linklike" type="button">fill demo recipient (do not pay it)</button>
+      · The app never connects a wallet and never signs; the customer's own wallet builds the transfer from the QR.</p>
+    <button id="createQr" class="primary" type="button">Create payment QR</button>
+    <p id="qrStatus" class="status"></p>
+    <div class="qrwrap">
+      <canvas id="qrCanvas" width="320" height="320" aria-label="Solana Pay QR code"></canvas>
+      <div class="qrmeta">
+        <p><strong id="qrAmount">—</strong></p>
+        <p id="qrRef" class="mono small">reference: —</p>
+        <p id="quoteTimer" class="small"></p>
+        <label>Solana Pay URL<textarea id="payUrl" rows="4" readonly placeholder="solana:…"></textarea></label>
+        <button id="copyUrl" class="ghost" type="button">Copy URL</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="card" aria-label="Verify payment">
+    <h2>4 · Verify payment on Solana</h2>
+    <label>Transaction signature (from customer's wallet)
+      <input id="signature" type="text" spellcheck="false" placeholder="Base58 signature, 64 bytes">
+    </label>
+    <div class="row2">
+      <label>Solana RPC
+        <select id="rpcUrl">
+          <option value="https://api.mainnet-beta.solana.com">api.mainnet-beta.solana.com</option>
+          <option value="https://solana-rpc.publicnode.com">solana-rpc.publicnode.com</option>
+        </select>
+      </label>
+      <button id="verifySig" class="primary align-end" type="button">Verify signature</button>
+    </div>
+    <p class="hint">Calls JSON-RPC <code>getSignatureStatuses</code> with <code>searchTransactionHistory:true</code>.
+      A finalized, error-free status proves the transaction landed; always also check amount/recipient in the customer's receipt for high-value sales.</p>
+    <div id="verifyResult" class="verify"></div>
+  </section>
+
+  <section class="card wide" aria-label="Receipts">
+    <h2>Receipt history <span class="sub">stored only in this browser</span></h2>
+    <div id="receipts" class="receipts"><p class="hint">No receipts yet — create a payment QR.</p></div>
+    <div class="rowbtns">
+      <button id="exportReceipts" class="ghost" type="button">Export receipts JSON</button>
+      <button id="clearReceipts" class="ghost" type="button">Clear history</button>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <p>KasirToken · Long Tail Consumer Apps track · Data by CoinGecko API · Solana Pay transfer-request URLs ·
+  QR generated locally on canvas (no external service) · Prices move — re-quote if the quote timer expires.
+  Not financial advice. Never enter a seed phrase or private key anywhere in this app.</p>
+</footer>
+<script src="app.js"></script>
+</body>
+</html>
